@@ -1,0 +1,9 @@
+({
+    "data": Files (
+        paths: [
+            "images/player.png",
+            "images/tree.png", 
+            "images/rock.png",
+        ],
+    ),
+})
