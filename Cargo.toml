@@ -1,11 +1,20 @@
 [package]
-
 name = "voxel_colony_sim"
 version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-bevy = { version = "0.16.1", features = ["file_watcher"] }
+bevy = { version = "0.16.1", features = [
+    "file_watcher",
+    "bevy_state",
+    "bevy_log",
+    "serialize",
+    "bevy_asset",
+    "bevy_state",
+    "bevy_color",
+    "multi_threaded",
+    "sysinfo_plugin"
+] }
 noise = "0.9.0"
 bevy_voxel_world = "0.12.0"
 bevy_fly_camera = "0.16.0"
@@ -15,7 +24,53 @@ log = { version = "*", features = ["max_level_debug", "release_max_level_warn"] 
 serde = { version = "1.0.219", features = ["derive"] }
 bevy_asset_loader = "0.23.0"
 bevy_rts_camera = "0.10.0"
+clap = { version = "4.5.44", features = ["derive"] }
+bevy_renet2 = { version = "0.10.0", features = ["native_transport"] }
+bevy_replicon = { version = "0.34", default-features = true }
+bevy_replicon_renet2 = { version = "0.10.0", default-features = true }
 
+
+lightyear = { version = "0.23.0", features = [
+    "netcode",
+    "interpolation",
+    "prediction",
+    "replication",
+    "client",
+    "server",
+    "udp",
+    "std",
+    "webtransport",
+    "webtransport_self_signed",
+    #    "webtransport_dangerous_configuration",
+] }
+tokio = { version = "1.47.1", features = [
+    "net",
+    "io-util",
+] }
+async-compat = "0.2.4"
+anyhow = "1.0.99"
+rand = "0.9.2"
+bevy-inspector-egui = "0.32.0"
+tracing = "0.1.41"
+
+#[features]
+#default = ["renet_serde", "netcode", "client", "server"]
+#
+## Re-exports of bevy_replicon features
+#client = ["bevy_replicon/client"]
+#server = ["bevy_replicon/server"]
+#
+## Re-exports of renet features
+#renet_serde = ["bevy_renet2/serde"]
+#netcode = ["bevy_renet2/netcode"]
+#native_transport = ["netcode", "bevy_renet2/native_transport"]
+#memory_transport = ["netcode", "bevy_renet2/memory_transport"]
+#wt_server_transport = ["netcode", "bevy_renet2/wt_server_transport"]
+#wt_client_transport = ["netcode", "bevy_renet2/wt_client_transport"]
+#ws_server_transport = ["netcode", "bevy_renet2/ws_server_transport"]
+#ws_client_transport = ["netcode", "bevy_renet2/ws_client_transport"]
+#ws-rustls = ["bevy_renet2/ws-rustls"]
+#ws-native-tls = ["bevy_renet2/ws-native-tls"]
 
 # Enable a small amount of optimization in the dev profile.
 [profile.dev]
