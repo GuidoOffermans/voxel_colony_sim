@@ -1,0 +1,109 @@
+extern crate alloc;
+use alloc::sync::Arc;
+use async_compat::Compat;
+use core::net::SocketAddr;
+use std::sync::RwLock;
+
+use crate::protocol::Character;
+use crate::shared::SHARED_SETTINGS;
+use bevy::platform::collections::HashSet;
+use bevy::prelude::*;
+use bevy::tasks::IoTaskPool;
+use lightyear::netcode::ConnectToken;
+use lightyear::prelude::server::*;
+use lightyear::prelude::*;
+use tokio::io::AsyncWriteExt;
+
+pub struct ExampleServerPlugin {
+    pub game_server_addr: SocketAddr,
+    pub auth_backend_addr: SocketAddr,
+}
+
+impl Plugin for ExampleServerPlugin {
+    fn build(&self, app: &mut App) {
+        app.add_observer(handle_disconnect_event);
+        app.add_observer(handle_connect_event);
+
+        let client_ids = Arc::new(RwLock::new(HashSet::default()));
+        start_netcode_authentication_task(self.game_server_addr, self.auth_backend_addr, client_ids.clone());
+        app.insert_resource(ClientIds(client_ids));
+        app.add_systems(Startup, spawn_character);
+    }
+}
+
+fn spawn_character(mut commands: Commands) {
+    info!("spawning character");
+    commands.spawn((
+
+        Character,
+        Name::new("TEST"),
+    ));
+}
+// // Transform::from_xyz(0.0, 0.5, 0.0),
+
+/// This resource will track the list of Netcode client-ids currently in use, so that
+/// we don't have multiple clients with the same id
+#[derive(Resource, Default)]
+struct ClientIds(Arc<RwLock<HashSet<u64>>>);
+
+/// Update the list of connected client ids when a client disconnects
+fn handle_disconnect_event(trigger: Trigger<OnAdd, Disconnected>, query: Query<&RemoteId, With<ClientOf>>, client_ids: Res<ClientIds>) {
+    let Ok(remote_id) = query.get(trigger.target()) else {
+        return;
+    };
+    if let PeerId::Netcode(client_id) = remote_id.0 {
+        info!("Client disconnected: {}. Removing from ClientIds.", client_id);
+        client_ids.0.write().unwrap().remove(&client_id);
+    }
+}
+
+/// Update the list of connected client ids when a client connects
+fn handle_connect_event(trigger: Trigger<OnAdd, Connected>, query: Query<&RemoteId, With<ClientOf>>, client_ids: Res<ClientIds>) {
+    let Ok(remote_id) = query.get(trigger.target()) else {
+        return;
+    };
+    if let PeerId::Netcode(client_id) = remote_id.0 {
+        info!("Client connected: {}. Adding to ClientIds.", client_id);
+        client_ids.0.write().unwrap().insert(client_id);
+    }
+}
+
+/// Start a detached task that listens for incoming TCP connections and sends `ConnectToken`s to clients
+fn start_netcode_authentication_task(game_server_addr: SocketAddr, auth_backend_addr: SocketAddr, client_ids: Arc<RwLock<HashSet<u64>>>) {
+    IoTaskPool::get()
+        .spawn(Compat::new(async move {
+            info!("Listening for ConnectToken requests on {}", auth_backend_addr);
+            let listener = tokio::net::TcpListener::bind(auth_backend_addr).await.unwrap();
+            loop {
+                // received a new connection
+                let (mut stream, _) = listener.accept().await.unwrap();
+
+                // assign a new client_id
+                let client_id = loop {
+                    let client_id = rand::random();
+                    if !client_ids.read().unwrap().contains(&client_id) {
+                        break client_id;
+                    }
+                };
+
+                let token = ConnectToken::build(
+                    game_server_addr,
+                    SHARED_SETTINGS.protocol_id,
+                    client_id,
+                    SHARED_SETTINGS.private_key,
+                )
+                .generate()
+                .expect("Failed to generate token");
+
+                let serialized_token = token.try_into_bytes().expect("Failed to serialize token");
+                trace!(
+                    "Sending token {:?} to client {}. Token len: {}",
+                    serialized_token,
+                    client_id,
+                    serialized_token.len()
+                );
+                stream.write_all(&serialized_token).await.expect("Failed to send token to client");
+            }
+        }))
+        .detach();
+}
