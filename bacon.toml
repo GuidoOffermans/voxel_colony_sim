@@ -1,0 +1,12 @@
+[jobs.server]
+command = ["cargo", "run", "--", "server"]
+background = false
+on_change_strategy = "kill_then_restart"
+kill = ["kill", "-s", "INT"]
+
+[jobs.client]
+#command = ["cargo", "run", "--", "client"]
+command = ["bash", "scripts/run_client_with_refocus.sh"]
+background = false
+on_change_strategy = "kill_then_restart"
+kill = ["kill", "-s", "INT"]

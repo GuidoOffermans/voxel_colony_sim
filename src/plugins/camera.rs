@@ -1,7 +1,6 @@
-use crate::prelude::MyMainWorld;
 use bevy::prelude::*;
 use bevy_rts_camera::{RtsCamera, RtsCameraControls, RtsCameraPlugin};
-use bevy_voxel_world::prelude::VoxelWorldCamera;
+use bevy_voxel_world::prelude::{DefaultWorld, VoxelWorldCamera};
 
 #[derive(Component)]
 #[require(Camera2d)]
@@ -54,6 +53,6 @@ fn initialize_camera(mut commands: Commands) {
             pan_speed: 30.0,
             ..default()
         },
-        VoxelWorldCamera::<MyMainWorld>::default(),
+        VoxelWorldCamera::<DefaultWorld>::default(),
     ));
 }

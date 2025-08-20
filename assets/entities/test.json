@@ -1,35 +1,21 @@
 {
-  "type": "entity",
-  "positions": [
-    [
-      42.0,
-      42.0,
-      0.0
-    ],
-    [
-      4.0,
-      32.0,
-      0.0
-    ],
-    [
-      54.0,
-      7.0,
-      0.0
-    ],
-    [
-      -61.0,
-      4.0,
-      0.0
-    ],
-    [
-      -6.0,
-      -72.0,
-      0.0
-    ],
-    [
-      6.0,
-      -89.0,
-      0.0
-    ]
+  "name": "Carrot",
+  "growth_rate": 0.5,
+  "phases": [
+    {
+      "model": "crops/corn_1.vox"
+    },
+    {
+      "model": "crops/corn_2.vox"
+    },
+    {
+      "model": "crops/corn_3.vox"
+    },
+    {
+      "model": "crops/corn_4.vox"
+    },
+    {
+      "model": "crops/corn_5.vox"
+    }
   ]
 }
