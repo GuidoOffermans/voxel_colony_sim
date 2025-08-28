@@ -1,35 +1,37 @@
 {
-  "type": "entity",
-  "positions": [
-    [
-      42.0,
-      42.0,
-      0.0
-    ],
-    [
-      4.0,
-      32.0,
-      0.0
-    ],
-    [
-      54.0,
-      7.0,
-      0.0
-    ],
-    [
-      -61.0,
-      4.0,
-      0.0
-    ],
-    [
-      -6.0,
-      -72.0,
-      0.0
-    ],
-    [
-      6.0,
-      -89.0,
-      0.0
-    ]
+  "name": "Corn",
+  "growth_duration": 10.0,
+  "phases": [
+    {
+      "name": "Seed",
+      "model": "crops/corn_1.vox",
+      "description": "A small corn seed. Plant it in fertile soil and water it regularly."
+
+    },
+    {
+      "name": "Sprout",
+      "model": "crops/corn_2.vox",
+      "description": "A tiny sprout has emerged from the soil. Keep it watered and ensure it gets enough sunlight."
+    },
+    {
+      "name": "Young Plant",
+      "model": "crops/corn_3.vox",
+      "description": "The plant is growing steadily. Continue to care for it to help it reach maturity."
+    },
+    {
+      "name": "Mature Plant",
+      "model": "crops/corn_4.vox",
+      "description": "The corn plant is now mature and ready to produce ears of corn. Make sure to protect it from pests."
+    },
+    {
+      "name": "Harvestable",
+      "model": "crops/corn_5.vox",
+      "description": "The corn is ripe and ready for harvest. Use a sickle or your hands to gather the ears of corn."
+    },
+    {
+      "name": "Withered",
+      "model": "crops/corn_12.vox",
+      "description": "The corn plant has withered and is no longer productive. Remove it from the field to make space for new crops."
+    }
   ]
 }

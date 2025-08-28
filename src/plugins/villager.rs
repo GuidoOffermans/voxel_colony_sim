@@ -1,13 +1,10 @@
-use crate::prelude::{
-    in_state, App, Assets, Bundle, Color, Commands, Component, Cuboid, Fixed,
-    FixedUpdate, IntoScheduleConfigs, Mesh, Mesh3d, MeshMaterial3d, OnEnter, Query, Res,
-    ResMut, StandardMaterial, Time, Transform,
-};
-use crate::MyStates;
+use bevy::prelude::*;
+
+use crate::GameStates;
 
 pub(crate) fn plugin(app: &mut App) {
-    app.add_systems(OnEnter(MyStates::Next), spawn_villager);
-    app.add_systems(FixedUpdate, move_villager.run_if(in_state(MyStates::Next)));
+    app.add_systems(OnEnter(GameStates::Running), spawn_villager);
+    app.add_systems(FixedUpdate, move_villager.run_if(in_state(GameStates::Running)));
 }
 
 #[derive(Component)]

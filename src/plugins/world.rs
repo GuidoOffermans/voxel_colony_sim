@@ -1,12 +1,7 @@
-use crate::prelude::{
-    default, App, Assets, Color, Commands, Cuboid, MaterialPlugin, Mesh, Mesh3d, MeshMaterial3d,
-    OnEnter, PointLight, ResMut, StandardMaterial, Transform,
-};
-use crate::MyStates;
 use bevy::asset::Asset;
 use bevy::math::IVec3;
 use bevy::pbr::{Material, MaterialPipeline, MaterialPipelineKey};
-use bevy::prelude::{Resource, TypePath};
+use bevy::prelude::*;
 use bevy::render::mesh::MeshVertexBufferLayoutRef;
 use bevy::render::render_resource::{
     AsBindGroup, RenderPipelineDescriptor, ShaderDefVal, ShaderRef, SpecializedMeshPipelineError,
@@ -15,17 +10,29 @@ use bevy_voxel_world::prelude::{VoxelWorld, VoxelWorldConfig, WorldVoxel};
 use bevy_voxel_world::rendering::{vertex_layout, VOXEL_TEXTURE_SHADER_HANDLE};
 use std::sync::Arc;
 
+use crate::GameStates;
+
+#[derive(Resource, Clone, Copy)]
+pub struct VoxelGrid {
+    pub voxel: f32,   // world units per voxel (your world uses 1.0)
+    pub origin: Vec3, // world origin of the voxel grid, likely Vec3::ZERO
+}
+
 const RED: u8 = 0;
 const GREEN: u8 = 1;
 const BLUE: u8 = 2;
 
 pub(crate) fn plugin(app: &mut App) {
+    app.insert_resource(VoxelGrid {
+        voxel: 1.0,
+        origin: Vec3::ZERO,
+    });
     app.add_plugins(MaterialPlugin::<CustomVoxelMaterial>::default());
     app.add_plugins(
         bevy_voxel_world::prelude::VoxelWorldPlugin::with_config(MyMainWorld)
             .with_material(CustomVoxelMaterial { _unused: 0 }),
     );
-    app.add_systems(OnEnter(MyStates::Next), (setup, create_voxel_scene));
+    app.add_systems(OnEnter(GameStates::Running), (setup, create_voxel_scene));
 }
 
 #[derive(Resource, Clone, Default)]
@@ -105,11 +112,11 @@ fn setup(
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
 ) {
-    commands.spawn((
-        Mesh3d(meshes.add(Cuboid::new(1.0, 1.0, 1.0))),
-        MeshMaterial3d(materials.add(Color::srgb_u8(124, 199, 255))),
-        Transform::from_xyz(10.0, 0.5, 10.0),
-    ));
+    // commands.spawn((
+    //     Mesh3d(meshes.add(Cuboid::new(1.0, 1.0, 1.0))),
+    //     MeshMaterial3d(materials.add(Color::srgb_u8(124, 199, 255))),
+    //     Transform::from_xyz(10.0, 0.5, 10.0),
+    // ));
 
     commands.spawn((
         PointLight {

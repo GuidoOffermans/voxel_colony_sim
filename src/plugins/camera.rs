@@ -1,7 +1,7 @@
-use crate::prelude::MyMainWorld;
 use bevy::prelude::*;
 use bevy_rts_camera::{RtsCamera, RtsCameraControls, RtsCameraPlugin};
 use bevy_voxel_world::prelude::VoxelWorldCamera;
+use crate::plugins::world::MyMainWorld;
 
 #[derive(Component)]
 #[require(Camera2d)]
